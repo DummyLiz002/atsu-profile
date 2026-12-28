@@ -1,0 +1,59 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only an address that Google has confirmed counts, so nobody can sign up
+    // with someone else's.
+    function hasVerifiedEmail() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    // Owners are listed by hand in the Firebase console: admins/{email in lower case}.
+    // Nobody can add themselves from the website.
+    function isOwner() {
+      return hasVerifiedEmail()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower()));
+    }
+
+    function isText(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
+
+    function isValidLink(link) {
+      return link.keys().hasOnly(['title', 'url', 'description', 'icon', 'skin', 'background', 'visible', 'order'])
+        && link.keys().hasAll(['title', 'url', 'description', 'icon', 'skin', 'background', 'visible', 'order'])
+        && isText(link.title, 1, 24)
+        && isText(link.url, 1, 500)
+        && link.url.matches('https?://.+')
+        && isText(link.description, 0, 60)
+        && isText(link.icon, 1, 40)
+        && isText(link.skin, 1, 40)
+        && isText(link.background, 1, 40)
+        && link.visible is bool
+        && link.order is int;
+    }
+
+    function isValidProfile(profile) {
+      return profile.keys().hasOnly(['name', 'bio'])
+        && profile.keys().hasAll(['name', 'bio'])
+        && isText(profile.name, 1, 40)
+        && isText(profile.bio, 0, 120);
+    }
+
+    match /admins/{email} {
+      allow get: if hasVerifiedEmail() && request.auth.token.email.lower() == email;
+    }
+
+    match /profile/main {
+      allow get: if true;
+      allow create, update: if isOwner() && isValidProfile(request.resource.data);
+    }
+
+    match /links/{linkId} {
+      // Hidden links stay private: visitors may only ask for visible ones.
+      allow read: if resource.data.visible == true || isOwner();
+      allow create, update: if isOwner() && isValidLink(request.resource.data);
+      allow delete: if isOwner();
+    }
+  }
+}

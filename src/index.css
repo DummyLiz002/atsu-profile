@@ -1,0 +1,93 @@
+@import 'tailwindcss';
+@import '@fontsource/cinzel/latin-600.css';
+@import '@fontsource/alegreya-sans/latin-500.css';
+@import '@fontsource/alegreya-sans/latin-700.css';
+
+/* Every token below comes from the FigCraft document. */
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-tablet: 43.75rem;
+  --breakpoint-desktop: 68.75rem;
+
+  --font-display: 'Cinzel', 'Times New Roman', serif;
+  --font-sans: 'Alegreya Sans', 'Segoe UI', sans-serif;
+
+  --text-base: 1rem;
+  --text-base--line-height: 1.3;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.35;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.2;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.2;
+
+  --color-*: initial;
+  --color-white: #fff;
+  --color-paper-light: #fbfafd;
+  --color-paper: #e7e4f1;
+  --color-paper-deep: #d8d2e8;
+  --color-steel: #756b8e;
+  --color-ink: #2a1d3e;
+  --color-ink-soft: #53496d;
+  --color-armor: #512a9a;
+  --color-armor-dark: #41207f;
+  --color-gold: #8f6213;
+  --color-danger: #ac243a;
+  --color-danger-dark: #8d1a2d;
+  --color-board: #f3f1f8;
+  --color-rule: #dad7e4;
+  --color-header: #ece9f7;
+  --color-night-raised: #48386a;
+  --color-night-text: #c7bbdd;
+
+  --shadow-card: 0 16px 32px -10px rgb(42 29 62 / 0.28);
+  --shadow-popover: 0 12px 28px -6px rgb(42 29 62 / 0.25);
+
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-leaf-drift: leaf-drift var(--drift-duration, 12s) linear var(--drift-delay, 0s) infinite both;
+
+  @keyframes leaf-drift {
+    0% {
+      opacity: 0;
+      transform: translate3d(-24px, -90px, 0) rotate(-40deg);
+    }
+    15% {
+      opacity: 1;
+    }
+    35% {
+      transform: translate3d(26px, -18px, 0) rotate(18deg);
+    }
+    60% {
+      transform: translate3d(-8px, 52px, 0) rotate(-22deg);
+    }
+    80% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(34px, 130px, 0) rotate(46deg);
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-paper font-sans text-base font-medium text-ink antialiased;
+  }
+
+  button:not(:disabled),
+  [role='switch']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-armor);
+    outline-offset: 2px;
+  }
+}
