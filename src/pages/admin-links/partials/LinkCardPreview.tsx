@@ -1,3 +1,4 @@
+import { captionVeil } from '../../../components/link-card/captionVeil'
 import { LinkCardArt } from '../../../components/link-card/LinkCardArt'
 import { titleSize } from '../../../components/link-card/titleSize'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
@@ -11,12 +12,12 @@ export function LinkCardPreview({ draft }: { draft: LinkDraft }) {
 
   return (
     <div
-      className="relative overflow-hidden rounded-md [--card-shade:21.4rem] tablet:row-span-4 tablet:min-h-107"
+      className="relative isolate overflow-hidden rounded-md [--card-shade:21.4rem] tablet:row-span-4 tablet:min-h-107"
       aria-hidden="true"
     >
       <LinkCardArt skin={draft.skin} background={draft.background} shaded={isWide} />
       {isWide && (
-        <div className="absolute inset-x-0 bottom-0 p-7">
+        <div className={`absolute inset-x-0 bottom-0 p-7 ${captionVeil}`}>
           <p
             className="font-display leading-[1.12] font-semibold text-balance"
             style={{ fontSize: titleSize(draft.title, fullTitleSize) }}

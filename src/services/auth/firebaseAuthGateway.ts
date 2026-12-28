@@ -1,4 +1,4 @@
-import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
+import { type Auth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
 import { doc, getDoc } from 'firebase/firestore'
 import { firebaseAuth } from '../firebase/auth'
 import { paths } from '../firebase/config'
@@ -16,6 +16,21 @@ async function isOwner(email: string): Promise<boolean> {
   }
 }
 
+/**
+ * Firebase loads its sign-in frame on the first click and opens the Google
+ * window after that. On a slow connection the click has expired by then and the
+ * browser blocks the window. On phones Firebase already loads the frame early;
+ * it has no public call for doing the same on a computer.
+ */
+interface AuthWithResolver extends Auth {
+  _popupRedirectResolver?: { _initialize?: (auth: Auth) => Promise<unknown> } | null
+}
+
+async function loadSignInFrame(): Promise<void> {
+  const auth: AuthWithResolver = firebaseAuth
+  await auth._popupRedirectResolver?._initialize?.(auth)
+}
+
 export const firebaseAuthGateway: AuthGateway = {
   subscribe(onChange) {
     let latest: string | null = null
@@ -30,6 +45,16 @@ export const firebaseAuthGateway: AuthGateway = {
       // Skip the answer when the account changed while it was being checked.
       if (latest === user.uid) onChange({ email, isOwner: owner })
     })
+  },
+
+  async prepareSignIn() {
+    try {
+      await loadSignInFrame()
+    } catch {
+      // Firebase gives up after five seconds. What did arrive is cached, so a
+      // slow connection usually makes it the second time.
+      await loadSignInFrame()
+    }
   },
 
   async signIn() {

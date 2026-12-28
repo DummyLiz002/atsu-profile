@@ -18,6 +18,7 @@ export const demoAuthGateway: AuthGateway = {
       listeners.delete(onChange)
     }
   },
+  prepareSignIn: async () => {},
   signIn: async () => change(demoSession),
   signOut: async () => change(null),
 }

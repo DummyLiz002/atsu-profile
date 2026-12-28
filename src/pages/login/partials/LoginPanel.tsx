@@ -3,7 +3,7 @@ import { Button } from '../../../components/ui/Button'
 import { useSignIn } from '../useSignIn'
 
 export function LoginPanel() {
-  const { signIn, isPending, error } = useSignIn()
+  const { status, error, signIn, retry } = useSignIn()
 
   return (
     <motion.section
@@ -13,9 +13,15 @@ export function LoginPanel() {
       className="relative flex w-full max-w-90 flex-col gap-6 rounded-xl bg-paper-light p-8 shadow-card"
     >
       <h1 className="font-display text-[2.375rem] leading-none font-semibold">Masuk</h1>
-      <Button onClick={signIn} disabled={isPending} className="w-full">
-        Masuk dengan Google
-      </Button>
+      {status === 'unprepared' ? (
+        <Button onClick={retry} className="w-full">
+          Coba lagi
+        </Button>
+      ) : (
+        <Button onClick={signIn} disabled={status !== 'ready'} aria-busy={status === 'preparing'} className="w-full">
+          {status === 'preparing' ? 'Menyambung…' : 'Masuk dengan Google'}
+        </Button>
+      )}
       {error !== null && (
         <p role="alert" className="text-danger">
           {error}

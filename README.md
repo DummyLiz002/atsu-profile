@@ -98,6 +98,7 @@ Di dalam folder halaman:
 | `npm run lint` | Aturan penulisan kode |
 | `npm test` | Tata letak semua ukuran layar, alamat link, urutan |
 | `npm run test:rules` | Aturan keamanan Firestore (butuh Java 21 ke atas) |
+| `npx vite --mode demo` | Tampilan dengan data contoh, walau `.env.local` sudah diisi |
 | `npm run emulators` lalu `npm run dev:emulator` | Seluruh situs dengan Firebase lokal, tanpa proyek sungguhan |
 
 Sumber gambar karakter ada di [design/SUMBER-GAMBAR.md](design/SUMBER-GAMBAR.md).

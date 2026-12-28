@@ -51,6 +51,16 @@ export function cardGeometry(offset: number, layout: CardsLayout, spread = 1): C
   }
 }
 
+/**
+ * How visible the two versions of a card's description are. They never show
+ * together: the side version is gone before the active one, with its button,
+ * comes in on a card that is wide enough for it.
+ */
+export const captionFade = (focus: number) => ({
+  side: clamp(1 - focus / 0.35, 0, 1),
+  active: clamp((focus - 0.65) / 0.35, 0, 1),
+})
+
 /** Distance a finger travels to move exactly one card. */
 export const cardStep = ({ active, next }: CardsLayout): number =>
   next.x + next.width / 2 - (active.x + active.width / 2)

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { limits } from '../../../config/limits'
-import { cardGeometry, cardStep } from './cardGeometry'
+import { sideDescriptionRoom } from './captionLayout'
+import { captionFade, cardGeometry, cardStep } from './cardGeometry'
 import { heroBelowIntro, nameSize } from './introText'
 import { navGeometry } from './navGeometry'
 import { fillRing } from './ring'
@@ -47,6 +48,15 @@ describe.each(screens)('stage on %s (%i x %i)', (_name, width, height) => {
     expect(next.x).toBeGreaterThan(active.x + active.width)
   })
 
+  it('keeps the title at the same height of the card while it grows', () => {
+    const { next, activeText, sideText, buttonHeight } = layout.cards
+    const underActive = 12 + 1.3 * activeText.description + 14 + buttonHeight + activeText.padding
+    const underSide = 4 + sideDescriptionRoom(layout.cards) + sideText.padding
+    const onActive = (1.12 * activeText.title + underActive) / active.height
+    const onSide = (1.12 * sideText.title + underSide) / next.height
+    expect(Math.abs(onActive - onSide)).toBeLessThan(0.03)
+  })
+
   it.each([2, 3, 5, 8, 9, 10, 25])('keeps the row of %i icons on screen and apart', (count) => {
     const nav = navGeometry(count, layout.nav)
     const shown = nav.rotates ? layout.nav.visibleWhenRotating : count
@@ -82,6 +92,15 @@ describe('cardGeometry', () => {
       expect(Math.abs(there.x - here.x)).toBeLessThan(6)
       expect(Math.abs(there.width - here.width)).toBeLessThan(3)
       expect(Math.abs(there.opacity - here.opacity)).toBeLessThan(0.05)
+    }
+  })
+
+  it('never shows both versions of a description at once', () => {
+    expect(captionFade(0)).toEqual({ side: 1, active: 0 })
+    expect(captionFade(1)).toEqual({ side: 0, active: 1 })
+    for (let focus = 0; focus <= 1; focus += 0.01) {
+      const { side, active } = captionFade(focus)
+      expect(side * active).toBe(0)
     }
   })
 

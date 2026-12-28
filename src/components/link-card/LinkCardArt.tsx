@@ -39,7 +39,7 @@ export function LinkCardArt({ skin, background, shaded = true }: LinkCardArtProp
       {shaded && (
         <div className="absolute inset-x-0 bottom-0 h-(--card-shade,66%)" style={{ backgroundImage: shade }} />
       )}
-      <div className="absolute inset-2.5 rounded-[3px] border border-gold/75" />
+      <div className="pointer-events-none absolute inset-2.5 z-10 rounded-[3px] border border-gold/75" />
     </div>
   )
 }
